@@ -1,0 +1,1262 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Easy Notes - Paylasimli Notlar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-soft: #edf1f7;
+      --panel: rgba(255, 255, 255, 0.85);
+      --panel-solid: #f8f9fc;
+      --panel-border: #d8deea;
+      --text-main: #1f2937;
+      --text-muted: #6b7280;
+      --brand-a: #8f0039;
+      --brand-b: #bf003f;
+      --brand-c: #f7b500;
+      --accent: #9e0b3f;
+      --accent-dark: #7f0832;
+      --success: #0f766e;
+      --shadow-strong: 0 20px 36px rgba(28, 35, 53, 0.16);
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 8% 10%, #d8e4fb 0, transparent 30%),
+        radial-gradient(circle at 90% 90%, #d9f5ef 0, transparent 34%),
+        var(--bg-soft);
+      color: var(--text-main);
+      font-family: "Outfit", "Segoe UI", sans-serif;
+      padding: clamp(10px, 2vw, 20px);
+    }
+
+    .layout {
+      width: min(1400px, 100%);
+      margin: 0 auto;
+      min-height: calc(100vh - 2 * clamp(10px, 2vw, 20px));
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 16px;
+    }
+
+    .sidebar {
+      background: var(--panel-solid);
+      border: 1px solid var(--panel-border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-strong);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 100%;
+    }
+
+    .brand {
+      background: linear-gradient(135deg, var(--brand-a), var(--brand-b));
+      color: #ffffff;
+      padding: 24px 22px 20px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-family: "Space Grotesk", "Trebuchet MS", sans-serif;
+      font-size: 1.8rem;
+      letter-spacing: 0.3px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #ffc94f;
+      box-shadow: 0 0 0 4px rgba(255, 201, 79, 0.2);
+      display: inline-block;
+      margin-right: 7px;
+    }
+
+    .mode {
+      margin-top: 10px;
+      color: #ffded6;
+      font-size: 0.94rem;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .side-content {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .nav-item,
+    .folder-item,
+    .folder-create {
+      border: 1px solid transparent;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .nav-item,
+    .folder-item {
+      padding: 11px 12px;
+      color: #465063;
+      font-weight: 500;
+    }
+
+    .nav-item strong,
+    .folder-item strong {
+      color: #8f99aa;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .nav-item:hover,
+    .folder-item:hover,
+    .folder-create:hover {
+      border-color: #d5dceb;
+      transform: translateY(-1px);
+      box-shadow: 0 8px 14px rgba(17, 24, 39, 0.08);
+    }
+
+    .nav-item.active {
+      background: #f7b500;
+      color: #6d3900;
+    }
+
+    .nav-item.active strong {
+      color: #6d3900;
+    }
+
+    .section-label {
+      margin: 8px 2px 0;
+      color: #8a94a5;
+      font-size: 0.84rem;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+
+    .folder-create {
+      margin-top: 2px;
+      border-style: dashed;
+      border-color: #cfd7e5;
+      color: #7a8599;
+      padding: 11px 12px;
+      justify-content: flex-start;
+      font-weight: 600;
+    }
+
+    .folder-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .folder-item.active {
+      border-color: #ffd883;
+      background: #fff5dd;
+      color: #7c4a00;
+    }
+
+    .folder-item.active strong {
+      color: #7c4a00;
+    }
+
+    .folder-empty {
+      color: #98a1b2;
+      font-size: 0.9rem;
+      padding: 6px 4px;
+    }
+
+    .side-foot {
+      border-top: 1px solid #e2e8f0;
+      padding: 14px 18px;
+      color: #626f82;
+      font-weight: 500;
+      background: rgba(255, 255, 255, 0.6);
+    }
+
+    .main {
+      background: var(--panel);
+      border: 1px solid rgba(216, 222, 234, 0.9);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-strong);
+      backdrop-filter: blur(6px);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      border-bottom: 1px solid #e2e8f0;
+      padding: 14px 18px;
+      display: grid;
+      grid-template-columns: minmax(220px, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.8);
+    }
+
+    .search {
+      position: relative;
+      width: min(520px, 100%);
+    }
+
+    .search::before {
+      content: "";
+      position: absolute;
+      width: 11px;
+      height: 11px;
+      border: 2px solid #9ca3af;
+      border-radius: 50%;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-62%);
+      pointer-events: none;
+    }
+
+    .search::after {
+      content: "";
+      position: absolute;
+      width: 7px;
+      height: 2px;
+      background: #9ca3af;
+      left: 24px;
+      top: calc(50% + 3px);
+      transform: rotate(45deg);
+      pointer-events: none;
+    }
+
+    input,
+    textarea,
+    select,
+    button {
+      font: inherit;
+    }
+
+    .search input,
+    .composer input,
+    .composer textarea,
+    .composer select,
+    .folder-select {
+      width: 100%;
+      border: 1px solid var(--panel-border);
+      border-radius: var(--radius-md);
+      background: #ffffff;
+      color: var(--text-main);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .search input {
+      padding: 12px 14px 12px 40px;
+      font-size: 0.97rem;
+      color: #374151;
+    }
+
+    .search input:focus,
+    .composer input:focus,
+    .composer textarea:focus,
+    .composer select:focus,
+    .folder-select:focus {
+      outline: none;
+      border-color: #c58a00;
+      box-shadow: 0 0 0 4px rgba(247, 181, 0, 0.18);
+    }
+
+    .new-note-btn {
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 11px 16px;
+      background: linear-gradient(135deg, var(--accent), #c10e4b);
+      color: #ffffff;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .new-note-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 18px rgba(158, 11, 63, 0.27);
+      filter: brightness(1.03);
+    }
+
+    .composer {
+      padding: 16px 18px;
+      border-bottom: 1px solid #e3e8f2;
+      overflow: hidden;
+      max-height: 360px;
+      transition: max-height 0.35s ease, opacity 0.2s ease, padding 0.25s ease;
+      opacity: 1;
+      background: rgba(255, 255, 255, 0.45);
+    }
+
+    .composer.hidden {
+      max-height: 0;
+      opacity: 0;
+      padding-top: 0;
+      padding-bottom: 0;
+      border-bottom: 0;
+      pointer-events: none;
+    }
+
+    .composer-grid {
+      display: grid;
+      grid-template-columns: 200px 210px 1fr auto;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .composer input,
+    .composer textarea,
+    .composer select {
+      padding: 11px 12px;
+    }
+
+    .composer textarea {
+      resize: vertical;
+      min-height: 46px;
+      max-height: 180px;
+    }
+
+    .save-btn {
+      border: none;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #0f766e, #11998e);
+      color: #ffffff;
+      font-weight: 600;
+      padding: 0 18px;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    .save-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 18px rgba(15, 118, 110, 0.25);
+    }
+
+    .content {
+      padding: 16px 18px 20px;
+      display: grid;
+      gap: 14px;
+      min-height: 0;
+    }
+
+    .active-info {
+      color: #5a6577;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+
+    .bulk-tools {
+      display: grid;
+      grid-template-columns: auto auto minmax(140px, 220px) auto auto auto auto;
+      gap: 8px;
+      align-items: center;
+      border: 1px solid #dfe5f2;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.78);
+      padding: 10px;
+    }
+
+    .bulk-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #4b5563;
+      font-weight: 500;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .bulk-check input {
+      width: 16px;
+      height: 16px;
+      accent-color: #9e0b3f;
+      cursor: pointer;
+    }
+
+    .selected-info {
+      color: #6b7280;
+      font-size: 0.9rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .bulk-folder-select {
+      width: 100%;
+      border: 1px solid var(--panel-border);
+      border-radius: var(--radius-md);
+      background: #ffffff;
+      color: #374151;
+      padding: 8px 10px;
+    }
+
+    .bulk-btn {
+      border: 1px solid #dadfea;
+      border-radius: var(--radius-md);
+      background: #ffffff;
+      color: #374151;
+      font-weight: 600;
+      padding: 8px 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .bulk-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 7px 14px rgba(17, 24, 39, 0.12);
+      border-color: #c9d0df;
+    }
+
+    .bulk-btn.fav {
+      border-color: #f0d9a0;
+      background: #fff8e7;
+      color: #855000;
+    }
+
+    .bulk-btn.unfav {
+      border-color: #f5c9d8;
+      background: #fff1f6;
+      color: #9e0b3f;
+    }
+
+    .bulk-btn.move {
+      border-color: #c7eee7;
+      background: #ecfdf8;
+      color: #0f766e;
+    }
+
+    .bulk-btn.remove-folder {
+      border-color: #d7e4ff;
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+
+    .bulk-btn.ghost {
+      background: #f7f9fc;
+      color: #64748b;
+    }
+
+    .bulk-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
+    }
+
+    .notes {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+      align-content: start;
+    }
+
+    .note {
+      border: 1px solid #d8deea;
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 13px;
+      box-shadow: 0 10px 18px rgba(16, 24, 40, 0.08);
+      display: grid;
+      gap: 10px;
+      opacity: 0;
+      transform: translateY(8px);
+      animation: noteIn 0.35s ease forwards;
+      animation-delay: calc(var(--i, 0) * 45ms);
+    }
+
+    .note.selected {
+      border-color: #f3b300;
+      box-shadow: 0 0 0 2px rgba(243, 179, 0, 0.24), 0 10px 18px rgba(16, 24, 40, 0.08);
+    }
+
+    .note-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .note-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .note-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #6b7280;
+      font-size: 0.84rem;
+      font-weight: 600;
+      user-select: none;
+      white-space: nowrap;
+      margin-top: 2px;
+    }
+
+    .note-check input {
+      width: 15px;
+      height: 15px;
+      accent-color: #9e0b3f;
+      cursor: pointer;
+    }
+
+    .note-author {
+      margin: 0;
+      font-family: "Space Grotesk", "Trebuchet MS", sans-serif;
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .note-date {
+      color: #7a8498;
+      font-size: 0.82rem;
+    }
+
+    .fav-btn {
+      border: 1px solid #f0d9a0;
+      background: #fff8e7;
+      color: #855000;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+      height: fit-content;
+    }
+
+    .fav-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 12px rgba(133, 80, 0, 0.18);
+    }
+
+    .fav-btn.active {
+      border-color: #f3b300;
+      background: #ffe7ab;
+      color: #744200;
+    }
+
+    .note-text {
+      margin: 0;
+      color: #1f2937;
+      line-height: 1.42;
+      min-height: 42px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .note-bottom {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .folder-chip {
+      border-radius: 999px;
+      padding: 4px 8px;
+      background: #eef2ff;
+      border: 1px solid #d7e1ff;
+      color: #44557d;
+      font-size: 0.78rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .folder-select {
+      padding: 8px 10px;
+      font-size: 0.87rem;
+      color: #3f4a5f;
+    }
+
+    .empty-state {
+      border: 1px dashed #c9d2e3;
+      border-radius: var(--radius-lg);
+      background: rgba(255, 255, 255, 0.7);
+      padding: 28px 18px;
+      text-align: center;
+      color: #6f7a90;
+      font-weight: 500;
+    }
+
+    @keyframes noteIn {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 1120px) {
+      .layout {
+        grid-template-columns: 260px 1fr;
+      }
+
+      .composer-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .save-btn {
+        min-height: 44px;
+      }
+
+      .bulk-tools {
+        grid-template-columns: repeat(2, minmax(170px, 1fr));
+      }
+    }
+
+    @media (max-width: 900px) {
+      body {
+        padding: 10px;
+      }
+
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        min-height: auto;
+      }
+
+      .topbar {
+        grid-template-columns: 1fr;
+      }
+
+      .search {
+        width: 100%;
+      }
+
+      .new-note-btn {
+        width: 100%;
+      }
+
+      .composer-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .note-bottom {
+        grid-template-columns: 1fr;
+      }
+
+      .bulk-tools {
+        grid-template-columns: 1fr;
+      }
+
+      .bulk-btn,
+      .bulk-folder-select {
+        width: 100%;
+      }
+
+      .note-top {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <h1 class="brand-title">Easy Notes</h1>
+        <p class="mode"><span class="brand-dot"></span>Yerel Mod</p>
+      </div>
+
+      <div class="side-content">
+        <button id="allFilterBtn" class="nav-item active" type="button" onclick="gorunumSec('all')">
+          <span>Tum Notlar</span>
+          <strong id="allCount">0</strong>
+        </button>
+
+        <button id="favFilterBtn" class="nav-item" type="button" onclick="gorunumSec('favorites')">
+          <span>Favoriler</span>
+          <strong id="favCount">0</strong>
+        </button>
+
+        <p class="section-label">Klasorler</p>
+        <button class="folder-create" type="button" onclick="klasorOlustur()">+ Klasor Olustur</button>
+
+        <div id="folderList" class="folder-list"></div>
+      </div>
+
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <label class="search">
+          <input id="searchInput" type="search" placeholder="Notlarda ara..." autocomplete="off">
+        </label>
+        <button id="toggleComposerBtn" class="new-note-btn" type="button">+ Yeni Not</button>
+      </header>
+
+      <section id="composer" class="composer hidden">
+        <div class="composer-grid">
+          <input id="isim" placeholder="Adiniz" autocomplete="name">
+          <select id="noteFolderSelect">
+            <option value="">Klasor: Genel</option>
+          </select>
+          <textarea id="notInput" placeholder="Notunuzu yazin..."></textarea>
+          <button class="save-btn" type="button" onclick="notEkle()">Kaydet</button>
+        </div>
+      </section>
+
+      <div class="content">
+        <section id="activeInfo" class="active-info">Tum Notlar • 0 not</section>
+        <section class="bulk-tools">
+          <label class="bulk-check">
+            <input id="selectAllVisible" type="checkbox" onchange="tumNotlariSec(this.checked)">
+            <span>Tum notlari sec</span>
+          </label>
+
+          <span id="selectedInfo" class="selected-info">0 secili</span>
+
+          <select id="bulkFolderSelect" class="bulk-folder-select">
+            <option value="">Genel</option>
+          </select>
+
+          <button id="bulkMoveBtn" class="bulk-btn move" type="button" onclick="secilenleriKlasoreTasi()">Secilenleri klasore tasi</button>
+          <button id="bulkRemoveFolderBtn" class="bulk-btn remove-folder" type="button" onclick="secilenleriKlasordenCikar()">Secilenleri klasorden cikar</button>
+          <button id="bulkFavoriteBtn" class="bulk-btn fav" type="button" onclick="secilenleriFavorile()">Secilenleri favorilere ekle</button>
+          <button id="bulkUnfavoriteBtn" class="bulk-btn unfav" type="button" onclick="secilenleriFavoridenCikar()">Secilenleri favoriden cikar</button>
+          <button id="clearSelectionBtn" class="bulk-btn ghost" type="button" onclick="secimiTemizle()">Secimi temizle</button>
+        </section>
+        <section id="notlar" class="notes"></section>
+      </div>
+    </main>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      onSnapshot,
+      query,
+      orderBy,
+      serverTimestamp,
+      doc,
+      updateDoc,
+      writeBatch
+    } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBKr5q2Lwp60UOSGL0eTE-hO44a_PkGPP0",
+      authDomain: "web-tabanli-1-proje.firebaseapp.com",
+      projectId: "web-tabanli-1-proje",
+      storageBucket: "web-tabanli-1-proje.firebasestorage.app",
+      messagingSenderId: "978149900281",
+      appId: "1:978149900281:web:42e6d0f8e740fa8397c728",
+      measurementId: "G-XKF3CZ1X0S"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const notlarRef = collection(db, "notlar");
+    const klasorlerRef = collection(db, "klasorler");
+
+    const refs = {
+      allFilterBtn: document.getElementById("allFilterBtn"),
+      favFilterBtn: document.getElementById("favFilterBtn"),
+      allCount: document.getElementById("allCount"),
+      favCount: document.getElementById("favCount"),
+      folderList: document.getElementById("folderList"),
+      searchInput: document.getElementById("searchInput"),
+      toggleComposerBtn: document.getElementById("toggleComposerBtn"),
+      composer: document.getElementById("composer"),
+      isimInput: document.getElementById("isim"),
+      notInput: document.getElementById("notInput"),
+      noteFolderSelect: document.getElementById("noteFolderSelect"),
+      selectAllVisible: document.getElementById("selectAllVisible"),
+      selectedInfo: document.getElementById("selectedInfo"),
+      bulkFolderSelect: document.getElementById("bulkFolderSelect"),
+      bulkMoveBtn: document.getElementById("bulkMoveBtn"),
+      bulkRemoveFolderBtn: document.getElementById("bulkRemoveFolderBtn"),
+      bulkFavoriteBtn: document.getElementById("bulkFavoriteBtn"),
+      bulkUnfavoriteBtn: document.getElementById("bulkUnfavoriteBtn"),
+      clearSelectionBtn: document.getElementById("clearSelectionBtn"),
+      activeInfo: document.getElementById("activeInfo"),
+      notes: document.getElementById("notlar")
+    };
+
+    const state = {
+      notes: [],
+      folders: [],
+      view: "all",
+      folderId: null,
+      search: "",
+      composerOpen: false,
+      selectedNoteIds: new Set()
+    };
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (char) => {
+        const map = {
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;"
+        };
+        return map[char];
+      });
+    }
+
+    function normalizeFolderId(value) {
+      return value ? value : null;
+    }
+
+    function formatDate(dateValue) {
+      return dateValue?.toDate ? dateValue.toDate().toLocaleString("tr-TR") : "Simdi";
+    }
+
+    function folderNameFromId(folderId) {
+      if (!folderId) return "Genel";
+      const found = state.folders.find((folder) => folder.id === folderId);
+      return found?.ad || "Silinen klasor";
+    }
+
+    function folderOptions(selectedFolderId = "") {
+      let options = '<option value="">Genel</option>';
+      state.folders.forEach((folder) => {
+        const isSelected = selectedFolderId === folder.id ? "selected" : "";
+        options += `<option value="${folder.id}" ${isSelected}>${escapeHtml(folder.ad || "Adsiz klasor")}</option>`;
+      });
+      return options;
+    }
+
+    function getFilteredNotes() {
+      const searchText = state.search.trim().toLowerCase();
+
+      return state.notes.filter((note) => {
+        const matchView =
+          state.view === "all" ||
+          (state.view === "favorites" && Boolean(note.favori)) ||
+          (state.view === "folder" && note.klasorId === state.folderId);
+
+        if (!matchView) {
+          return false;
+        }
+
+        if (!searchText) {
+          return true;
+        }
+
+        const searchBlob = `${note.isim || ""} ${note.metin || ""}`.toLowerCase();
+        return searchBlob.includes(searchText);
+      });
+    }
+
+    function getViewName() {
+      if (state.view === "favorites") return "Favoriler";
+      if (state.view === "folder") return folderNameFromId(state.folderId);
+      return "Tum Notlar";
+    }
+
+    function updateComposerFolders() {
+      const selected = refs.noteFolderSelect.value;
+      refs.noteFolderSelect.innerHTML = folderOptions(selected);
+
+      if (selected && !state.folders.some((folder) => folder.id === selected)) {
+        refs.noteFolderSelect.value = "";
+      }
+    }
+
+    function updateBulkFolders() {
+      const selected = refs.bulkFolderSelect.value;
+      refs.bulkFolderSelect.innerHTML = folderOptions(selected);
+
+      if (selected && !state.folders.some((folder) => folder.id === selected)) {
+        refs.bulkFolderSelect.value = "";
+      }
+    }
+
+    function renderSidebar(allCount, favCount, folderCountMap) {
+      refs.allCount.textContent = allCount;
+      refs.favCount.textContent = favCount;
+
+      refs.allFilterBtn.classList.toggle("active", state.view === "all");
+      refs.favFilterBtn.classList.toggle("active", state.view === "favorites");
+
+      if (!state.folders.length) {
+        refs.folderList.innerHTML = '<p class="folder-empty">Henuz klasor yok.</p>';
+        return;
+      }
+
+      refs.folderList.innerHTML = state.folders
+        .map((folder) => {
+          const isActive = state.view === "folder" && state.folderId === folder.id;
+          const count = folderCountMap[folder.id] || 0;
+          return `
+            <button type="button" class="folder-item ${isActive ? "active" : ""}" onclick="gorunumSec('folder', '${folder.id}')">
+              <span>${escapeHtml(folder.ad || "Adsiz klasor")}</span>
+              <strong>${count}</strong>
+            </button>
+          `;
+        })
+        .join("");
+    }
+
+    function renderNotes(filteredNotes) {
+      if (!filteredNotes.length) {
+        const emptyText = state.search
+          ? "Aramaniza uygun not bulunamadi."
+          : state.view === "favorites"
+          ? "Henuz favori not yok."
+          : state.view === "folder"
+          ? "Bu klasorde not bulunamadi."
+          : "Henuz not yok. Sag ustteki Yeni Not ile ekleyin.";
+
+        refs.notes.innerHTML = `<div class="empty-state">${emptyText}</div>`;
+        return;
+      }
+
+      refs.notes.innerHTML = filteredNotes
+        .map((note, index) => {
+          const isFavorite = Boolean(note.favori);
+          const isSelected = state.selectedNoteIds.has(note.id);
+          return `
+            <article class="note ${isSelected ? "selected" : ""}" style="--i: ${index};">
+              <div class="note-top">
+                <div class="note-head">
+                  <label class="note-check">
+                    <input type="checkbox" onchange="notSec('${note.id}', this.checked)" ${isSelected ? "checked" : ""}>
+                    <span>Sec</span>
+                  </label>
+                  <div>
+                    <h2 class="note-author">${escapeHtml(note.isim || "Anonim")}</h2>
+                    <span class="note-date">${formatDate(note.tarih)}</span>
+                  </div>
+                </div>
+                <button
+                  class="fav-btn ${isFavorite ? "active" : ""}"
+                  type="button"
+                  onclick="favoriDegistir('${note.id}', ${isFavorite})"
+                >${isFavorite ? "★ Favori" : "☆ Favori"}</button>
+              </div>
+
+              <p class="note-text">${escapeHtml(note.metin || "")}</p>
+
+              <div class="note-bottom">
+                <span class="folder-chip">${escapeHtml(folderNameFromId(note.klasorId))}</span>
+                <select class="folder-select" onchange="klasorAta('${note.id}', this.value)">
+                  ${folderOptions(note.klasorId || "")}
+                </select>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    function renderBulkTools() {
+      const totalSelected = state.selectedNoteIds.size;
+      const allNotesSelected = state.notes.length > 0 && totalSelected === state.notes.length;
+      const hasSomeSelection = totalSelected > 0;
+
+      refs.selectAllVisible.disabled = state.notes.length === 0;
+      refs.selectAllVisible.checked = allNotesSelected;
+      refs.selectAllVisible.indeterminate = hasSomeSelection && !allNotesSelected;
+      refs.selectedInfo.textContent = `${totalSelected} secili`;
+
+      const disabled = totalSelected === 0;
+      refs.bulkMoveBtn.disabled = disabled;
+      refs.bulkRemoveFolderBtn.disabled = disabled;
+      refs.bulkFavoriteBtn.disabled = disabled;
+      refs.bulkUnfavoriteBtn.disabled = disabled;
+      refs.clearSelectionBtn.disabled = disabled;
+    }
+
+    function render() {
+      const existingNoteIds = new Set(state.notes.map((note) => note.id));
+      state.selectedNoteIds.forEach((noteId) => {
+        if (!existingNoteIds.has(noteId)) {
+          state.selectedNoteIds.delete(noteId);
+        }
+      });
+
+      if (state.view === "folder" && !state.folders.some((folder) => folder.id === state.folderId)) {
+        state.view = "all";
+        state.folderId = null;
+      }
+
+      const allCount = state.notes.length;
+      const favCount = state.notes.filter((note) => Boolean(note.favori)).length;
+      const folderCountMap = {};
+
+      state.notes.forEach((note) => {
+        if (note.klasorId) {
+          folderCountMap[note.klasorId] = (folderCountMap[note.klasorId] || 0) + 1;
+        }
+      });
+
+      const filtered = getFilteredNotes();
+      refs.activeInfo.textContent = `${getViewName()} • ${filtered.length} not`;
+
+      renderSidebar(allCount, favCount, folderCountMap);
+      updateComposerFolders();
+      updateBulkFolders();
+      renderBulkTools();
+      renderNotes(filtered);
+    }
+
+    function setComposerOpen(open) {
+      state.composerOpen = open;
+      refs.composer.classList.toggle("hidden", !open);
+      refs.toggleComposerBtn.textContent = open ? "Paneli Kapat" : "+ Yeni Not";
+
+      if (open) {
+        refs.notInput.focus();
+      }
+    }
+
+    window.gorunumSec = function(view, folderId = null) {
+      state.view = view;
+      state.folderId = folderId;
+      render();
+    };
+
+    window.notSec = function(noteId, isSelected) {
+      if (isSelected) {
+        state.selectedNoteIds.add(noteId);
+      } else {
+        state.selectedNoteIds.delete(noteId);
+      }
+      render();
+    };
+
+    window.tumNotlariSec = function(isSelected) {
+      state.notes.forEach((note) => {
+        if (isSelected) {
+          state.selectedNoteIds.add(note.id);
+        } else {
+          state.selectedNoteIds.delete(note.id);
+        }
+      });
+      render();
+    };
+
+    window.klasorOlustur = async function() {
+      const nameInput = prompt("Yeni klasor adini yazin:");
+      if (nameInput === null) {
+        return;
+      }
+
+      const name = nameInput.trim();
+      if (!name) {
+        alert("Klasor adi bos olamaz.");
+        return;
+      }
+
+      const alreadyExists = state.folders.some(
+        (folder) => (folder.ad || "").trim().toLowerCase() === name.toLowerCase()
+      );
+
+      if (alreadyExists) {
+        alert("Bu isimde bir klasor zaten var.");
+        return;
+      }
+
+      try {
+        await addDoc(klasorlerRef, {
+          ad: name.slice(0, 40),
+          tarih: serverTimestamp()
+        });
+      } catch (error) {
+        console.error(error);
+        alert("Klasor olusturulurken bir hata olustu.");
+      }
+    };
+
+    window.favoriDegistir = async function(noteId, isFavorite) {
+      try {
+        await updateDoc(doc(db, "notlar", noteId), {
+          favori: !isFavorite
+        });
+      } catch (error) {
+        console.error(error);
+        alert("Favori durumu guncellenemedi.");
+      }
+    };
+
+    window.klasorAta = async function(noteId, folderId) {
+      try {
+        await updateDoc(doc(db, "notlar", noteId), {
+          klasorId: normalizeFolderId(folderId)
+        });
+      } catch (error) {
+        console.error(error);
+        alert("Klasor atamasi yapilirken bir hata olustu.");
+      }
+    };
+
+    async function seciliNotlariTopluGuncelle(updateData) {
+      const validSelectedIds = state.notes
+        .map((note) => note.id)
+        .filter((noteId) => state.selectedNoteIds.has(noteId));
+
+      if (!validSelectedIds.length) {
+        alert("Lutfen once not secin.");
+        return;
+      }
+
+      const chunkSize = 450;
+      for (let i = 0; i < validSelectedIds.length; i += chunkSize) {
+        const chunk = validSelectedIds.slice(i, i + chunkSize);
+        const batch = writeBatch(db);
+
+        chunk.forEach((noteId) => {
+          batch.update(doc(db, "notlar", noteId), updateData);
+        });
+
+        await batch.commit();
+      }
+    }
+
+    window.secilenleriFavorile = async function() {
+      try {
+        await seciliNotlariTopluGuncelle({ favori: true });
+      } catch (error) {
+        console.error(error);
+        alert("Secili notlar favorilere eklenemedi.");
+      }
+    };
+
+    window.secilenleriFavoridenCikar = async function() {
+      try {
+        await seciliNotlariTopluGuncelle({ favori: false });
+      } catch (error) {
+        console.error(error);
+        alert("Secili notlar favoriden cikarilamadi.");
+      }
+    };
+
+    window.secilenleriKlasoreTasi = async function() {
+      const targetFolderId = normalizeFolderId(refs.bulkFolderSelect.value);
+
+      try {
+        await seciliNotlariTopluGuncelle({ klasorId: targetFolderId });
+      } catch (error) {
+        console.error(error);
+        alert("Secili notlar klasore tasinamadi.");
+      }
+    };
+
+    window.secilenleriKlasordenCikar = async function() {
+      try {
+        await seciliNotlariTopluGuncelle({ klasorId: null });
+      } catch (error) {
+        console.error(error);
+        alert("Secili notlar klasorden cikarilamadi.");
+      }
+    };
+
+    window.secimiTemizle = function() {
+      state.selectedNoteIds.clear();
+      render();
+    };
+
+    window.notEkle = async function() {
+      const isim = refs.isimInput.value.trim();
+      const metin = refs.notInput.value.trim();
+      const klasorId = normalizeFolderId(refs.noteFolderSelect.value);
+
+      if (!isim || !metin) {
+        alert("Isim ve not bos olamaz.");
+        return;
+      }
+
+      try {
+        await addDoc(notlarRef, {
+          isim,
+          metin,
+          favori: false,
+          klasorId,
+          tarih: serverTimestamp()
+        });
+
+        refs.notInput.value = "";
+        refs.noteFolderSelect.value = "";
+        setComposerOpen(false);
+      } catch (error) {
+        console.error(error);
+        alert("Not eklenirken bir hata olustu.");
+      }
+    };
+
+    refs.searchInput.addEventListener("input", (event) => {
+      state.search = event.target.value;
+      render();
+    });
+
+    refs.toggleComposerBtn.addEventListener("click", () => {
+      setComposerOpen(!state.composerOpen);
+    });
+
+    refs.isimInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        refs.notInput.focus();
+      }
+    });
+
+    refs.notInput.addEventListener("keydown", (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+        event.preventDefault();
+        window.notEkle();
+      }
+    });
+
+    const notesQuery = query(notlarRef, orderBy("tarih", "desc"));
+    const foldersQuery = query(klasorlerRef, orderBy("tarih", "desc"));
+
+    onSnapshot(notesQuery, (snapshot) => {
+      state.notes = snapshot.docs.map((item) => ({
+        id: item.id,
+        ...item.data()
+      }));
+      render();
+    });
+
+    onSnapshot(foldersQuery, (snapshot) => {
+      state.folders = snapshot.docs.map((item) => ({
+        id: item.id,
+        ...item.data()
+      }));
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
